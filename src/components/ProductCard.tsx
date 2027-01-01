@@ -35,7 +35,7 @@ export function ProductCard({ product, onWishlistChange }: { product: Product; o
   };
 
   return (
-    <article className="card-surface card-hover overflow-hidden flex flex-col group">
+    <article className="card-surface card-hover overflow-hidden flex flex-col group min-w-0">
       <Link to={`/products/${product.id}`} className="card-sheen relative block aspect-[4/3] bg-stone-100 overflow-hidden">
         <img
           src={product.primary_image}

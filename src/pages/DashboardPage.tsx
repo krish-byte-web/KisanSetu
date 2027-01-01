@@ -259,7 +259,7 @@ export function DashboardPage() {
   };
 
   const renderRequirementsPanel = (reqs: Requirement[], isBuyer: boolean) => (
-    <section className="card-surface p-4 sm:p-6 space-y-3 border-amber-200 bg-gradient-to-br from-amber-50/50 via-white to-white">
+    <section className="card-surface p-4 sm:p-6 space-y-3 overflow-hidden min-w-0 border-amber-200 bg-gradient-to-br from-amber-50/50 via-white to-white">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="font-extrabold text-lg text-[#17201A] flex items-center gap-2">
@@ -282,14 +282,14 @@ export function DashboardPage() {
       {reqs.length === 0 ? (
         <p className="text-sm text-stone-500 py-3">{t('noReqsYet')}</p>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 max-h-[26rem] overflow-y-auto pr-1">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 max-h-[26rem] overflow-y-auto pr-0.5 min-w-0">
           {reqs.map((req, idx) => {
             const isMine = user?.id === req.buyer_id;
             const isFresh = idx === 0 || (Date.now() - new Date(req.created_at).getTime() < 24 * 60 * 60 * 1000);
             return (
               <div
                 key={req.id}
-                className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 ${
+                className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 min-w-0 w-full overflow-hidden ${
                   idx === 0 ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300/60' : 'bg-white border-stone-200'
                 }`}
               >
@@ -365,9 +365,9 @@ export function DashboardPage() {
     ];
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-6 w-full min-w-0">
         {/* Welcome Banner */}
-        <div className="card-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white to-emerald-50/60">
+        <div className="card-surface p-4 sm:p-6 overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white to-emerald-50/60">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">{t('farmerDashboard')}</span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#17201A] mt-0.5">{user.full_name}</h1>
@@ -403,13 +403,13 @@ export function DashboardPage() {
         {renderRequirementsPanel((data.open_requirements || []) as Requirement[], false)}
 
         {/* My Listings & Automatic Expiry Management */}
-        <section className="card-surface p-4 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
+        <section className="card-surface p-4 sm:p-6 space-y-4 overflow-hidden min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+            <div className="min-w-0">
               <h2 className="font-extrabold text-lg text-[#17201A]">{t('myListingsHeading')}</h2>
               <p className="text-xs text-stone-500">{t('myListingsSub')}</p>
             </div>
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="flex gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5">
               {['active', 'draft', 'expired', 'sold', 'archived'].map((tab) => {
                 const cnt = allListings.filter((l) => l.status === tab).length;
                 return (
@@ -433,66 +433,72 @@ export function DashboardPage() {
               {t('noListingsHere')}
             </div>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 min-w-0">
               {filteredListings.map((item) => (
-                <div key={item.id} className="rounded-xl border border-stone-200 bg-[#FAF9F5] p-3.5 flex gap-3.5">
-                  <img src={item.primary_image} alt={item.title} className="w-20 h-20 rounded-xl object-cover shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <Link to={`/products/${item.id}`} className="font-bold text-sm text-stone-900 truncate hover:underline">{localizeProductTitle(lang, item)}</Link>
-                      <StatusPill status={item.status} />
+                <div key={item.id} className="rounded-xl border border-stone-200 bg-[#FAF9F5] p-3 sm:p-3.5 min-w-0 w-full overflow-hidden space-y-2.5">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <img src={item.primary_image} alt={item.title} className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2 min-w-0">
+                        <Link to={`/products/${item.id}`} className="font-bold text-sm text-stone-900 line-clamp-2 break-words hover:underline min-w-0">
+                          {localizeProductTitle(lang, item)}
+                        </Link>
+                        <div className="shrink-0">
+                          <StatusPill status={item.status} />
+                        </div>
+                      </div>
+                      <div className="text-xs font-bold text-[#14532D] mt-0.5 break-words">
+                        {formatINR(item.expected_price)} / {localizeUnit(lang, item.unit)} · {item.unreserved_qty} {t('availLabel')}
+                      </div>
+                      <div className="text-[11px] text-stone-500 mt-0.5 break-words">
+                        {item.views_count} {t('viewsLbl')} · {t('expiresLbl')} {new Date(item.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                      </div>
                     </div>
-                    <div className="text-xs font-bold text-[#14532D] mt-0.5">
-                      {formatINR(item.expected_price)} / {localizeUnit(lang, item.unit)} · {item.unreserved_qty} {t('availLabel')}
-                    </div>
-                    <div className="text-[11px] text-stone-500 mt-0.5">
-                      {item.views_count} {t('viewsLbl')} · {t('expiresLbl')} {new Date(item.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 mt-2">
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1 border-t border-stone-200/70">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(item)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer transition"
+                    >
+                      <Pencil className="w-3 h-3" /> {t('editBtn')}
+                    </button>
+                    {(item.status === 'expired' || item.status === 'draft') && (
                       <button
                         type="button"
-                        onClick={() => openEditModal(item)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-50 text-[11px] font-bold cursor-pointer transition"
+                        onClick={() => mutateListing(item.id, { status: 'active', extend_days: 14 }, 'Extended +14 days & published!')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#14532D] text-white text-[11px] font-bold cursor-pointer"
                       >
-                        <Pencil className="w-3 h-3" /> {t('editBtn')}
+                        <RefreshCcw className="w-3 h-3" /> {t('extendPublishBtn')}
                       </button>
-                      {(item.status === 'expired' || item.status === 'draft') && (
+                    )}
+                    {item.status === 'active' && (
+                      <>
                         <button
                           type="button"
-                          onClick={() => mutateListing(item.id, { status: 'active', extend_days: 14 }, 'Extended +14 days & published!')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#14532D] text-white text-[11px] font-bold cursor-pointer"
+                          onClick={() => mutateListing(item.id, { status: 'sold' }, 'Marked as sold.')}
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-stone-700 text-[11px] font-bold hover:bg-stone-100 cursor-pointer"
                         >
-                          <RefreshCcw className="w-3 h-3" /> {t('extendPublishBtn')}
+                          {t('markSoldBtn')}
                         </button>
-                      )}
-                      {item.status === 'active' && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => mutateListing(item.id, { status: 'sold' }, 'Marked as sold.')}
-                            className="px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-stone-700 text-[11px] font-bold hover:bg-stone-100 cursor-pointer"
-                          >
-                            {t('markSoldBtn')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => mutateListing(item.id, { extend_days: 7 }, 'Extended availability +7 days!')}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold cursor-pointer"
-                          >
-                            {t('stillAvailableBtn')}
-                          </button>
-                        </>
-                      )}
-                      {item.status !== 'archived' && (
                         <button
                           type="button"
-                          onClick={() => mutateListing(item.id, { status: 'archived' }, 'Moved to archive.')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-stone-500 text-[11px] font-semibold cursor-pointer"
+                          onClick={() => mutateListing(item.id, { extend_days: 7 }, 'Extended availability +7 days!')}
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold cursor-pointer"
                         >
-                          <Archive className="w-3 h-3" /> {t('archiveBtn')}
+                          {t('stillAvailableBtn')}
                         </button>
-                      )}
-                    </div>
+                      </>
+                    )}
+                    {item.status !== 'archived' && (
+                      <button
+                        type="button"
+                        onClick={() => mutateListing(item.id, { status: 'archived' }, 'Moved to archive.')}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-stone-200 text-stone-500 text-[11px] font-semibold cursor-pointer"
+                      >
+                        <Archive className="w-3 h-3" /> {t('archiveBtn')}
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -500,41 +506,43 @@ export function DashboardPage() {
           )}
         </section>
 
-        {/* Bottom Split: Orders + Market Prices & RFQs */}
-        <div className="grid lg:grid-cols-2 gap-6">
-          <div className="card-surface p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="font-extrabold text-base">{t('recentOrders')}</h2>
-              <Link to="/orders" className="text-xs font-bold text-[#14532D] hover:underline">{t('manageAll')}</Link>
+        {/* Bottom Split: Orders + Market Prices */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
+          <div className="card-surface p-4 sm:p-5 space-y-3 overflow-hidden min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-extrabold text-base truncate">{t('recentOrders')}</h2>
+              <Link to="/orders" className="text-xs font-bold text-[#14532D] hover:underline shrink-0">{t('manageAll')}</Link>
             </div>
             {(data.recent_orders as Order[]).length === 0 ? (
               <p className="text-sm text-stone-500">{t('noOrdersYet')}</p>
             ) : (
               (data.recent_orders as Order[]).map((o) => (
-                <Link key={o.id} to="/orders" className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAF9F5] border border-stone-200 hover:border-emerald-300 transition">
-                  <div className="min-w-0">
+                <Link key={o.id} to="/orders" className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-[#FAF9F5] border border-stone-200 hover:border-emerald-300 transition min-w-0 overflow-hidden">
+                  <div className="min-w-0 flex-1">
                     <div className="font-bold text-sm truncate">{localizeText(lang, o.snapshot_title)}</div>
-                    <div className="text-[11px] text-stone-500">{o.order_code} · {o.quantity} {localizeUnit(lang, o.snapshot_unit)} · {formatINR(o.total_amount)}</div>
+                    <div className="text-[11px] text-stone-500 truncate">{o.order_code} · {o.quantity} {localizeUnit(lang, o.snapshot_unit)} · {formatINR(o.total_amount)}</div>
                   </div>
-                  <StatusPill status={o.status} />
+                  <div className="shrink-0">
+                    <StatusPill status={o.status} />
+                  </div>
                 </Link>
               ))
             )}
           </div>
 
-          <div className="card-surface p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="font-extrabold text-base flex items-center gap-1.5"><TrendingUp className="w-4 h-4 text-emerald-700" /> {t('mandiRefs')}</h2>
-              <Link to="/market-prices" className="text-xs font-bold text-[#14532D] hover:underline">{t('fullChartBtn')}</Link>
+          <div className="card-surface p-4 sm:p-5 space-y-3 overflow-hidden min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-extrabold text-base flex items-center gap-1.5 min-w-0 truncate"><TrendingUp className="w-4 h-4 text-emerald-700 shrink-0" /> {t('mandiRefs')}</h2>
+              <Link to="/market-prices" className="text-xs font-bold text-[#14532D] hover:underline shrink-0">{t('fullChartBtn')}</Link>
             </div>
             {(data.market_snapshot as MarketPrice[]).map((m) => (
-              <div key={m.id} className="flex items-center justify-between gap-2 text-xs py-1.5 border-b last:border-0 border-stone-100">
-                <div>
-                  <div className="font-bold text-stone-900">{localizeText(lang, m.crop_name)}</div>
-                  <div className="text-[11px] text-stone-500">{m.market_name}</div>
+              <div key={m.id} className="flex items-center justify-between gap-2 text-xs py-1.5 border-b last:border-0 border-stone-100 min-w-0">
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold text-stone-900 truncate">{localizeText(lang, m.crop_name)}</div>
+                  <div className="text-[11px] text-stone-500 truncate">{m.market_name}</div>
                 </div>
-                <Sparkline data={m.trend} width={68} height={24} />
-                <div className="font-extrabold text-[#14532D] text-right">{formatINR(m.modal_price)}<div className="text-[10px] font-medium text-stone-400">/{m.unit}</div></div>
+                <div className="hidden sm:block shrink-0"><Sparkline data={m.trend} width={68} height={24} /></div>
+                <div className="font-extrabold text-[#14532D] text-right shrink-0">{formatINR(m.modal_price)}<div className="text-[10px] font-medium text-stone-400">/{m.unit}</div></div>
               </div>
             ))}
           </div>
@@ -886,8 +894,8 @@ export function DashboardPage() {
 
   // Buyer Dashboard
   return (
-    <div className="space-y-6">
-      <div className="card-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white to-amber-50/60">
+    <div className="space-y-6 w-full min-w-0">
+      <div className="card-surface p-4 sm:p-6 overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white to-amber-50/60">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-amber-700 capitalize">{t('buyerDashboard')} ({user.buyer_type || 'buyer'})</span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#17201A] mt-0.5">{user.full_name}</h1>
@@ -934,28 +942,30 @@ export function DashboardPage() {
         </div>
       </section>
 
-      <section className="grid lg:grid-cols-2 gap-6">
-        <div className="card-surface p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-extrabold text-base">{t('recentOrders')}</h2>
-            <Link to="/orders" className="text-xs font-bold text-[#14532D] hover:underline">{t('trackAll')}</Link>
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-w-0">
+        <div className="card-surface p-4 sm:p-5 space-y-3 overflow-hidden min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-extrabold text-base truncate">{t('recentOrders')}</h2>
+            <Link to="/orders" className="text-xs font-bold text-[#14532D] hover:underline shrink-0">{t('trackAll')}</Link>
           </div>
           {(data.recent_orders as Order[]).length === 0 ? (
             <p className="text-sm text-stone-500">No orders placed yet.</p>
           ) : (
             (data.recent_orders as Order[]).map((o) => (
-              <Link key={o.id} to="/orders" className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAF9F5] border border-stone-200 hover:border-emerald-300">
-                <div className="min-w-0">
+              <Link key={o.id} to="/orders" className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-[#FAF9F5] border border-stone-200 hover:border-emerald-300 min-w-0 overflow-hidden">
+                <div className="min-w-0 flex-1">
                   <div className="font-bold text-sm truncate">{o.snapshot_title}</div>
-                  <div className="text-[11px] text-stone-500">{o.order_code} · {o.quantity} {o.snapshot_unit} · {formatINR(o.total_amount)}</div>
+                  <div className="text-[11px] text-stone-500 truncate">{o.order_code} · {o.quantity} {o.snapshot_unit} · {formatINR(o.total_amount)}</div>
                 </div>
-                <StatusPill status={o.status} />
+                <div className="shrink-0">
+                  <StatusPill status={o.status} />
+                </div>
               </Link>
             ))
           )}
         </div>
 
-        <div className="card-surface p-5 space-y-3">
+        <div className="card-surface p-4 sm:p-5 space-y-3 overflow-hidden min-w-0">
           <div className="flex items-center justify-between">
             <h2 className="font-extrabold text-base">{t('savedWishlist')}</h2>
             <Link to="/wishlist" className="text-xs font-bold text-[#14532D] hover:underline">{t('seeAll')}</Link>

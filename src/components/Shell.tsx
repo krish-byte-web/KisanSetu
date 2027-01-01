@@ -183,7 +183,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       ];
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#FAF9F5]">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip flex flex-col bg-[#FAF9F5]">
       {!online && (
         <div className="bg-amber-700 text-white text-xs font-medium px-4 py-2 text-center flex items-center justify-center gap-2">
           <WifiOff className="w-3.5 h-3.5" />
@@ -192,8 +192,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Responsive Sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#FAF9F5]/92 backdrop-blur-md border-b border-[#E7E5DC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 w-full bg-[#FAF9F5]/92 backdrop-blur-md border-b border-[#E7E5DC]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
           <Link to={user ? (user.role === 'admin' ? '/admin' : '/') : '/'} className="flex items-center gap-2.5 shrink-0">
             <BrandMark />
             <div className="leading-tight">
@@ -358,7 +358,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content Area */}
-      <main key={location.pathname} className={`flex-1 animate-page-enter ${isLanding ? '' : 'max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6'} pb-24 lg:pb-10`}>
+      <main key={location.pathname} className={`flex-1 w-full min-w-0 overflow-x-clip animate-page-enter ${isLanding ? '' : 'max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6'} pb-24 lg:pb-10`}>
         {children}
       </main>
 
