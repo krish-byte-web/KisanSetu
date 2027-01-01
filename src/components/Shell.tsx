@@ -24,6 +24,17 @@ import { api } from '../lib/api';
 import { formatRelativeDate } from '../i18n';
 import type { Lang } from '../types';
 
+const TOP_LEVEL_TABS = new Set([
+  '/explore',
+  '/orders',
+  '/messages',
+  '/market-prices',
+  '/farm',
+  '/requirements',
+  '/wishlist',
+  '/settings',
+]);
+
 function BrandMark() {
   return (
     <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#166534] to-[#0F3D21] flex items-center justify-center shadow-sm shrink-0">
@@ -69,6 +80,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isLanding = location.pathname === '/';
+  const isOnTopLevel = TOP_LEVEL_TABS.has(location.pathname);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifs, setNotifs] = useState<any[]>([]);
   const [scrollPct, setScrollPct] = useState(0);
@@ -210,6 +222,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  replace={isOnTopLevel}
                   className={({ isActive }) =>
                     `relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition ${
                       isActive
@@ -371,6 +384,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    replace={isOnTopLevel}
                     className={({ isActive }) =>
                       `inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 whitespace-nowrap transition ${
                         isActive
@@ -479,6 +493,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 key={tab.to}
                 to={tab.to}
                 end={tab.to === '/'}
+                replace={isOnTopLevel}
                 className={({ isActive }) =>
                   `relative flex flex-col items-center justify-center py-1.5 min-h-[44px] transition ${
                     isActive ? 'text-[#14532D] font-bold' : 'text-stone-500 font-medium'
