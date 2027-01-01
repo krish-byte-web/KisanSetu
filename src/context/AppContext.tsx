@@ -145,10 +145,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       refreshUser();
       window.dispatchEvent(new CustomEvent('ks:realtime'));
     };
+    const onReqPosted = (ev: MessageEvent) => {
+      refreshUser();
+      refreshMeta();
+      window.dispatchEvent(new CustomEvent('ks:realtime', { detail: { type: 'requirement_posted' } }));
+      try {
+        const d = JSON.parse(ev.data || '{}');
+        if (d?.title && d.buyer_id !== user.id && user.role === 'farmer') {
+          notify(`New demand: ${d.title} (${d.quantity} ${d.unit})`, 'info');
+        }
+      } catch {
+        // ignore parse error
+      }
+    };
     es.addEventListener('chat_message', bump);
     es.addEventListener('order_update', bump);
+    es.addEventListener('requirement_posted', onReqPosted as EventListener);
     return () => es.close();
-  }, [user?.id, refreshUser]);
+  }, [user?.id, user?.role, refreshUser, refreshMeta, notify]);
 
   const setSessionUser = useCallback((u: User, token?: string) => {
     if (token) setToken(token);

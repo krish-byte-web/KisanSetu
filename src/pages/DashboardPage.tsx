@@ -8,11 +8,13 @@ import {
   ClipboardList,
   Eye,
   Heart,
+  MessageCircle,
   MessageSquare,
   Package,
   Pencil,
   Plus,
   RefreshCcw,
+  Sparkles,
   Sprout,
   Trash2,
   TrendingUp,
@@ -20,7 +22,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
-import { formatINR, localizeProductTitle, localizeText, localizeUnit, statusLabel } from '../i18n';
+import { formatINR, formatRelativeDate, localizePlace, localizeProductTitle, localizeText, localizeUnit, statusLabel } from '../i18n';
 import { compressImageFile } from '../lib/image';
 import type { MarketPrice, Order, Product, Requirement } from '../types';
 import { ProductCard } from '../components/ProductCard';
@@ -239,6 +241,102 @@ export function DashboardPage() {
     }
   };
 
+  const respondToRequirement = async (req: Requirement) => {
+    if (!user || user.role !== 'farmer') return;
+    try {
+      const res = await api<{ conversation_id: number }>('/api/conversations', {
+        method: 'POST',
+        body: JSON.stringify({
+          farmer_id: user.id,
+          buyer_id: req.buyer_id,
+          initial_message: `Namaskar! I saw your requirement "${req.title}" (${req.quantity} ${req.unit}). I can supply fresh graded stock.`,
+        }),
+      });
+      navigate(`/messages?conv=${res.conversation_id}`);
+    } catch (err: any) {
+      notify(err.message, 'error');
+    }
+  };
+
+  const renderRequirementsPanel = (reqs: Requirement[], isBuyer: boolean) => (
+    <section className="card-surface p-4 sm:p-6 space-y-3 border-amber-200 bg-gradient-to-br from-amber-50/50 via-white to-white">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 className="font-extrabold text-lg text-[#17201A] flex items-center gap-2">
+            <ClipboardList className="w-5 h-5 text-amber-600" />
+            {t('openBuyerDemands')} ({reqs.length})
+          </h2>
+          <p className="text-xs text-stone-500">{t('buyerReqsLiveSub')}</p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {isBuyer && (
+            <Link to="/requirements?new=1" className="px-3 py-1.5 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold inline-flex items-center gap-1">
+              <Plus className="w-3.5 h-3.5" /> {t('postRequirement')}
+            </Link>
+          )}
+          <Link to="/requirements" className="px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:bg-stone-50 text-xs font-bold text-[#14532D]">
+            {t('viewAllReqsBtn')} →
+          </Link>
+        </div>
+      </div>
+      {reqs.length === 0 ? (
+        <p className="text-sm text-stone-500 py-3">{t('noReqsYet')}</p>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 max-h-[26rem] overflow-y-auto pr-1">
+          {reqs.map((req, idx) => {
+            const isMine = user?.id === req.buyer_id;
+            const isFresh = idx === 0 || (Date.now() - new Date(req.created_at).getTime() < 24 * 60 * 60 * 1000);
+            return (
+              <div
+                key={req.id}
+                className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 ${
+                  idx === 0 ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300/60' : 'bg-white border-stone-200'
+                }`}
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                    <div className="flex items-center gap-1 flex-wrap">
+                      {isFresh && (
+                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-500 text-white">
+                          <Sparkles className="w-2.5 h-2.5" /> {t('latestTag')}
+                        </span>
+                      )}
+                      {isMine && (
+                        <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
+                          {t('yourPostTag')}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[10px] text-stone-400 font-medium">{formatRelativeDate(req.created_at)}</span>
+                  </div>
+                  <div className="font-bold text-sm text-stone-900 leading-snug">{req.title}</div>
+                  {req.description && <p className="text-[11px] text-stone-600 line-clamp-2">{req.description}</p>}
+                  <div className="text-[11px] font-semibold text-[#14532D]">
+                    {req.quantity} {localizeUnit(lang, req.unit)}
+                    {req.district ? ` · ${localizePlace(lang, req.district)}` : ''}
+                    {req.target_price ? ` · Target ${formatINR(req.target_price)}/${localizeUnit(lang, req.unit)}` : ''}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-100">
+                  <span className="text-[11px] font-semibold text-stone-700 truncate">{req.business_name || req.buyer_name}</span>
+                  {!isBuyer && !isMine && (
+                    <button
+                      type="button"
+                      onClick={() => respondToRequirement(req)}
+                      className="px-2.5 py-1 rounded-lg bg-[#14532D] hover:bg-[#166534] text-white text-[11px] font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                    >
+                      <MessageCircle className="w-3 h-3" /> {t('pitchSupplyBtn')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+
   if (!user) {
     return (
       <div className="card-surface p-10 text-center max-w-md mx-auto">
@@ -300,6 +398,9 @@ export function DashboardPage() {
             );
           })}
         </div>
+
+        {/* Live Buyer Requirements (Top Position — Newest First + All Open) */}
+        {renderRequirementsPanel((data.open_requirements || []) as Requirement[], false)}
 
         {/* My Listings & Automatic Expiry Management */}
         <section className="card-surface p-4 sm:p-6 space-y-4">
@@ -421,36 +522,21 @@ export function DashboardPage() {
             )}
           </div>
 
-          <div className="space-y-4">
-            <div className="card-surface p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="font-extrabold text-base flex items-center gap-1.5"><TrendingUp className="w-4 h-4 text-emerald-700" /> {t('mandiRefs')}</h2>
-                <Link to="/market-prices" className="text-xs font-bold text-[#14532D] hover:underline">{t('fullChartBtn')}</Link>
-              </div>
-              {(data.market_snapshot as MarketPrice[]).map((m) => (
-                <div key={m.id} className="flex items-center justify-between gap-2 text-xs py-1.5 border-b last:border-0 border-stone-100">
-                  <div>
-                    <div className="font-bold text-stone-900">{localizeText(lang, m.crop_name)}</div>
-                    <div className="text-[11px] text-stone-500">{m.market_name}</div>
-                  </div>
-                  <Sparkline data={m.trend} width={68} height={24} />
-                  <div className="font-extrabold text-[#14532D] text-right">{formatINR(m.modal_price)}<div className="text-[10px] font-medium text-stone-400">/{m.unit}</div></div>
-                </div>
-              ))}
+          <div className="card-surface p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-extrabold text-base flex items-center gap-1.5"><TrendingUp className="w-4 h-4 text-emerald-700" /> {t('mandiRefs')}</h2>
+              <Link to="/market-prices" className="text-xs font-bold text-[#14532D] hover:underline">{t('fullChartBtn')}</Link>
             </div>
-
-            <div className="card-surface p-5 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="font-extrabold text-base">{t('openBuyerDemands')}</h2>
-                <Link to="/requirements" className="text-xs font-bold text-[#14532D] hover:underline">{t('seeAll')}</Link>
-              </div>
-              {(data.open_requirements as Requirement[]).slice(0, 2).map((req) => (
-                <div key={req.id} className="rounded-xl bg-amber-50/60 border border-amber-200 p-3">
-                  <div className="font-bold text-xs text-stone-900">{req.title}</div>
-                  <div className="text-[11px] text-stone-600 mt-0.5">{req.quantity} {req.unit} · {req.district} {req.target_price ? `· Target ${formatINR(req.target_price)}/${req.unit}` : ''}</div>
+            {(data.market_snapshot as MarketPrice[]).map((m) => (
+              <div key={m.id} className="flex items-center justify-between gap-2 text-xs py-1.5 border-b last:border-0 border-stone-100">
+                <div>
+                  <div className="font-bold text-stone-900">{localizeText(lang, m.crop_name)}</div>
+                  <div className="text-[11px] text-stone-500">{m.market_name}</div>
                 </div>
-              ))}
-            </div>
+                <Sparkline data={m.trend} width={68} height={24} />
+                <div className="font-extrabold text-[#14532D] text-right">{formatINR(m.modal_price)}<div className="text-[10px] font-medium text-stone-400">/{m.unit}</div></div>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -834,6 +920,9 @@ export function DashboardPage() {
           );
         })}
       </div>
+
+      {/* Live Buyer Requirements (Top Position — Own + All Open, Newest First) */}
+      {renderRequirementsPanel((data.open_requirements || []) as Requirement[], true)}
 
       <section>
         <div className="flex items-center justify-between mb-3">

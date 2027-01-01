@@ -29,7 +29,7 @@ import {
   signToken,
   verifySecret,
 } from './auth.mjs';
-import { emitToUser, emitToUsers, registerSseClient } from './sse.mjs';
+import { emitToAll, emitToUser, emitToUsers, registerSseClient } from './sse.mjs';
 import { getIntegrationsStatus, sendRealSmsOtp, verifyGoogleIdToken } from './integrations.mjs';
 import { computeMarketAnalysis, generateAiMarketInsight, syncGovtMandiPrices } from './marketAnalysis.mjs';
 
@@ -624,12 +624,14 @@ export async function handleApi(req, res, url) {
         const recentOrders = db.prepare(`SELECT * FROM orders WHERE farmer_id = ? ORDER BY id DESC LIMIT 5`).all(user.id).map((o) => enrichOrder(o, user));
         const marketSnapshot = db.prepare(`SELECT * FROM market_prices ORDER BY (CASE WHEN district = ? THEN 0 ELSE 1 END), id LIMIT 4`).all(user.district || '');
         const openRfqs = db.prepare(`
-          SELECT br.*, u.full_name AS buyer_name, u.buyer_type, bp.business_name
+          SELECT br.*, c.name_en AS category_name, u.full_name AS buyer_name, u.buyer_type,
+                 u.verification_tier, u.rating_avg, bp.business_name
           FROM buyer_requirements br
+          LEFT JOIN categories c ON c.id = br.category_id
           JOIN users u ON u.id = br.buyer_id
           LEFT JOIN buyer_profiles bp ON bp.user_id = br.buyer_id
           WHERE br.status = 'open'
-          ORDER BY br.id DESC LIMIT 4
+          ORDER BY br.id DESC
         `).all();
         const farmCount = db.prepare(`SELECT COUNT(*) AS c FROM farms WHERE farmer_id = ?`).get(user.id).c;
         const cropCount = db.prepare(`SELECT COUNT(*) AS c FROM crops WHERE farmer_id = ?`).get(user.id).c;
@@ -665,6 +667,16 @@ export async function handleApi(req, res, url) {
         }).sort((a, b) => a.location_rank - b.location_rank).slice(0, 4);
 
         const myRfqs = db.prepare(`SELECT * FROM buyer_requirements WHERE buyer_id = ? ORDER BY id DESC`).all(user.id);
+        const allOpenRfqs = db.prepare(`
+          SELECT br.*, c.name_en AS category_name, u.full_name AS buyer_name, u.buyer_type,
+                 u.verification_tier, u.rating_avg, bp.business_name
+          FROM buyer_requirements br
+          LEFT JOIN categories c ON c.id = br.category_id
+          JOIN users u ON u.id = br.buyer_id
+          LEFT JOIN buyer_profiles bp ON bp.user_id = br.buyer_id
+          WHERE br.status = 'open'
+          ORDER BY br.id DESC
+        `).all();
         return sendJson(res, 200, {
           role: 'buyer',
           counts: {
@@ -678,6 +690,7 @@ export async function handleApi(req, res, url) {
           wishlist,
           recommended: nearby,
           my_requirements: myRfqs,
+          open_requirements: allOpenRfqs,
         });
       }
 
@@ -1290,7 +1303,33 @@ export async function handleApi(req, res, url) {
         String(b.taluka || user.taluka || ''),
         b.needed_by || null
       );
-      return sendJson(res, 201, { ok: true, id: Number(r.lastInsertRowid) });
+      const newId = Number(r.lastInsertRowid);
+      const enriched = db.prepare(`
+        SELECT br.*, c.name_en AS category_name, u.full_name AS buyer_name, u.buyer_type, u.verification_tier,
+               u.rating_avg, bp.business_name
+        FROM buyer_requirements br
+        LEFT JOIN categories c ON c.id = br.category_id
+        JOIN users u ON u.id = br.buyer_id
+        LEFT JOIN buyer_profiles bp ON bp.user_id = br.buyer_id
+        WHERE br.id = ?
+      `).get(newId);
+
+      // Notify all active farmers so new buyer requirements appear immediately in bell + dashboards
+      const farmers = db.prepare(`SELECT id FROM users WHERE role = 'farmer' AND is_deleted = 0 AND is_suspended = 0`).all();
+      const bodyText = `${enriched.business_name || enriched.buyer_name}: ${enriched.title} (${enriched.quantity} ${enriched.unit}${enriched.district ? ' · ' + enriched.district : ''})`;
+      for (const f of farmers) {
+        createNotification(f.id, 'requirement', 'New buyer requirement posted', bodyText, '/requirements');
+      }
+      emitToAll('requirement_posted', {
+        id: newId,
+        buyer_id: user.id,
+        title: enriched.title,
+        quantity: enriched.quantity,
+        unit: enriched.unit,
+        district: enriched.district,
+      });
+
+      return sendJson(res, 201, { ok: true, id: newId, requirement: enriched });
     }
 
     // ---------- CONVERSATIONS, MESSAGES & STRUCTURED NEGOTIATION ----------

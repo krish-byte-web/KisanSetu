@@ -45,3 +45,16 @@ export function emitToUsers(userIds, event, data) {
     emitToUser(n, event, data);
   }
 }
+
+export function emitToAll(event, data) {
+  const payload = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const set of clients.values()) {
+    for (const res of set) {
+      try {
+        res.write(payload);
+      } catch {
+        // ignore disconnected sockets
+      }
+    }
+  }
+}
