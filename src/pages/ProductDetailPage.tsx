@@ -298,7 +298,7 @@ export function ProductDetailPage() {
             <div className="rounded-2xl bg-[#FAF9F5] border border-stone-200 p-4">
               <div className="flex items-baseline justify-between gap-2">
                 <div>
-                  <div className="text-3xl font-extrabold text-[#14532D]">
+                  <div className="text-2xl sm:text-3xl font-extrabold text-[#14532D]">
                     {formatINR(product.expected_price)}
                     <span className="text-sm font-medium text-stone-500 ml-1">/ {localizeUnit(lang, product.unit)}</span>
                   </div>

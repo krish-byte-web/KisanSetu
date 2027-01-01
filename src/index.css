@@ -21,6 +21,8 @@
     color: #17201A;
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     overflow-x: clip;
     max-width: 100%;
     overscroll-behavior-x: none;
@@ -34,6 +36,10 @@
   }
 
   @media (max-width: 640px) {
+    html {
+      font-size: 14.5px;
+    }
+
     input,
     select,
     textarea {
