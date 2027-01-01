@@ -348,6 +348,46 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
         </div>
+        {/* Mobile/Tablet Quick Links Strip (surfaces Market Prices, My Farm, Buyer Needs, Saved on every screen) */}
+        {(user?.role === 'farmer' || user?.role === 'buyer') && (
+          <div className="lg:hidden w-full min-w-0 border-t border-[#E7E5DC]/80 bg-[#FAF9F5]/95">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 py-1.5 min-w-0">
+              {(user.role === 'farmer'
+                ? [
+                    { to: '/market-prices', label: t('marketPrices'), icon: TrendingUp },
+                    { to: '/farm', label: t('myFarm'), icon: Sprout },
+                    { to: '/requirements', label: t('requirements'), icon: ClipboardList },
+                    { to: '/settings', label: t('settings'), icon: Settings },
+                  ]
+                : [
+                    { to: '/market-prices', label: t('marketPrices'), icon: TrendingUp },
+                    { to: '/requirements', label: t('requirements'), icon: ClipboardList },
+                    { to: '/wishlist', label: t('wishlist'), icon: Heart },
+                    { to: '/settings', label: t('settings'), icon: Settings },
+                  ]
+              ).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 whitespace-nowrap transition ${
+                        isActive
+                          ? 'bg-[#14532D] text-white border-[#14532D]'
+                          : 'bg-white text-stone-700 border-stone-200 hover:border-emerald-300'
+                      }`
+                    }
+                  >
+                    <Icon className="w-3 h-3 shrink-0" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Animated Reading / Scroll Progress Bar */}
         <div className="h-[2.5px] w-full bg-transparent overflow-hidden">
           <div
