@@ -5,6 +5,7 @@ import { DIST_DIR, PORT, ROOT_DIR, UPLOADS_DIR } from './config.mjs';
 import { expireOutdatedListings, initSchema } from './db.mjs';
 import { seedIfEmpty } from './seed.mjs';
 import { handleApi } from './routes.mjs';
+import { syncGovtMandiPrices } from './marketAnalysis.mjs';
 
 initSchema();
 seedIfEmpty();
@@ -97,4 +98,13 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`KisanSetu v2.0 server running at http://localhost:${PORT}`);
+  if (process.env.DATA_GOV_API_KEY) {
+    const autoSync = () => {
+      syncGovtMandiPrices({ state: 'Maharashtra', limit: 50 })
+        .then((r) => console.log(`[AGMARKNET auto-sync] synced=${r.synced}`))
+        .catch((err) => console.warn(`[AGMARKNET auto-sync] skipped: ${err.message}`));
+    };
+    autoSync();
+    setInterval(autoSync, 6 * 60 * 60 * 1000).unref();
+  }
 });

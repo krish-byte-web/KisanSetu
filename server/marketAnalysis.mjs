@@ -37,7 +37,7 @@ export async function syncGovtMandiPrices({ state = 'Maharashtra', commodity = '
   if (state) url.searchParams.set('filters[state]', state);
   if (commodity) url.searchParams.set('filters[commodity]', commodity);
 
-  const resp = await fetch(url);
+  const resp = await fetch(url, { signal: AbortSignal.timeout(15000) });
   if (!resp.ok) {
     throw new Error(`data.gov.in API returned HTTP ${resp.status}. Check API key or try again.`);
   }
