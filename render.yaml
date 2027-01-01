@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: kisansetu-marketplace
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: DATA_GOV_API_KEY
+        sync: false
+      - key: DATA_GOV_MANDI_RESOURCE_ID
+        value: 9ef84268-d588-465a-a308-a864a43d0070
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: OTP_DEV_FALLBACK
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true

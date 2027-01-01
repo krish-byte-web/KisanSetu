@@ -1,0 +1,433 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --color-forest-950: #0A2E19;
+  --color-forest-900: #14532D;
+  --color-forest-800: #166534;
+  --color-forest-700: #15803D;
+  --color-harvest-500: #D97706;
+  --color-harvest-600: #B45309;
+  --color-harvest-100: #FEF3C7;
+  --color-canvas: #FAF9F5;
+  --color-ink: #17201A;
+  --color-line: #E7E5DC;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF9F5;
+    color: #17201A;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@layer components {
+  .card-surface {
+    background: #ffffff;
+    border: 1px solid #E7E5DC;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(20, 83, 45, 0.04);
+  }
+
+  .card-hover {
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 260ms ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-6px) scale(1.01);
+    border-color: #9CC0A3;
+    box-shadow: 0 22px 38px -18px rgba(20, 83, 45, 0.25);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ==================== Expressive Organic Animations ==================== */
+@keyframes ksFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ksKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ksSunbeam {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translateX(-18%) skewX(-18deg);
+  }
+  50% {
+    opacity: 0.45;
+    transform: translateX(35%) skewX(-18deg);
+  }
+}
+
+@keyframes ksPollenFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0) scale(0.6);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(38px, -210px, 0) scale(1.25);
+  }
+}
+
+@keyframes ksFloatSoft {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes ksWaveDrift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes ksMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes ksShineSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@keyframes ksHeartPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.38);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ksProgressFill {
+  0% {
+    width: 15%;
+  }
+  50% {
+    width: 96%;
+  }
+  100% {
+    width: 15%;
+  }
+}
+
+@keyframes ksGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+  }
+}
+
+@keyframes ksModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ksToastIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes ksLeafSway {
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes ksGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-hero-in {
+  animation: ksFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-in-delay-1 {
+  animation: ksFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.animate-hero-in-delay-2 {
+  animation: ksFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.animate-hero-in-delay-3 {
+  animation: ksFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) 360ms both;
+}
+
+.animate-ken-burns {
+  animation: ksKenBurns 18s ease-in-out infinite;
+}
+
+.animate-sunbeam {
+  animation: ksSunbeam 9s ease-in-out infinite;
+}
+
+.animate-pollen {
+  animation: ksPollenFloat linear infinite;
+}
+
+.animate-float-soft {
+  animation: ksFloatSoft 4.2s ease-in-out infinite;
+}
+
+.animate-wave-drift {
+  animation: ksWaveDrift 16s linear infinite;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: ksMarquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-marquee-fast {
+  display: flex;
+  width: max-content;
+  animation: ksMarquee 22s linear infinite;
+}
+
+.animate-marquee-fast:hover {
+  animation-play-state: paused;
+}
+
+.animate-heart-pop {
+  animation: ksHeartPop 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-progress-sweep {
+  animation: ksProgressFill 4.5s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: ksGlowPulse 2.4s ease-in-out infinite;
+}
+
+.animate-modal-in {
+  animation: ksModalIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-toast-in {
+  animation: ksToastIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-enter {
+  animation: ksFadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-leaf-sway {
+  animation: ksLeafSway 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-cta-gradient {
+  background-size: 200% 200%;
+  animation: ksGradientFlow 8s ease infinite;
+}
+
+/* Shiny diagonal sweep on primary CTA buttons & hovered product cards */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  animation: ksShineSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  transition: none;
+  pointer-events: none;
+}
+
+.group:hover .card-sheen::after {
+  animation: ksShineSweep 850ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Directional Scroll Reveals */
+.ks-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ks-reveal[data-dir='left'] {
+  transform: translateX(-34px);
+}
+
+.ks-reveal[data-dir='right'] {
+  transform: translateX(34px);
+}
+
+.ks-reveal[data-dir='scale'] {
+  transform: scale(0.92);
+}
+
+.ks-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.low-data img {
+  filter: saturate(0.95);
+}
+
+.low-data *,
+.low-data .animate-ken-burns,
+.low-data .animate-sunbeam,
+.low-data .animate-pollen,
+.low-data .animate-float-soft,
+.low-data .animate-wave-drift,
+.low-data .animate-marquee,
+.low-data .animate-marquee-fast,
+.low-data .animate-leaf-sway,
+.low-data .animate-progress-sweep,
+.low-data .animate-glow-pulse,
+.low-data .animate-cta-gradient,
+.low-data .btn-shine::after {
+  animation: none !important;
+  transition-duration: 0.05s !important;
+}
+
+.low-data .ks-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .animate-ken-burns,
+  .animate-sunbeam,
+  .animate-pollen,
+  .animate-float-soft,
+  .animate-wave-drift,
+  .animate-marquee,
+  .animate-marquee-fast,
+  .animate-leaf-sway,
+  .animate-progress-sweep,
+  .animate-glow-pulse,
+  .animate-cta-gradient,
+  .btn-shine::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ks-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

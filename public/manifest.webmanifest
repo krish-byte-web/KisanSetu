@@ -1,0 +1,25 @@
+{
+  "name": "KisanSetu — Farm Marketplace",
+  "short_name": "KisanSetu",
+  "description": "Connecting Farmers to Better Markets. Direct taluka-to-state agricultural marketplace with crop timelines, chat negotiation, and transparent orders.",
+  "start_url": "/home",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF9F5",
+  "theme_color": "#14532D",
+  "lang": "en-IN",
+  "categories": ["business", "shopping", "food"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Explore Marketplace", "url": "/explore", "description": "Browse fresh farm produce near you" },
+    { "name": "My Orders", "url": "/orders", "description": "Track active and completed orders" },
+    { "name": "Market Prices", "url": "/market-prices", "description": "View mandi reference prices" }
+  ]
+}
