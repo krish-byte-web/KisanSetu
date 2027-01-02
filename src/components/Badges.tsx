@@ -96,6 +96,7 @@ export function StatusPill({ status }: { status: string }) {
     sold: 'bg-emerald-900 text-emerald-50 border-emerald-900',
     archived: 'bg-stone-100 text-stone-500 border-stone-200',
     paid: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    full_paid: 'bg-emerald-100 text-emerald-900 border-emerald-300',
     partial: 'bg-amber-50 text-amber-800 border-amber-200',
     processing: 'bg-sky-50 text-sky-800 border-sky-200',
     pending: 'bg-stone-100 text-stone-600 border-stone-200',

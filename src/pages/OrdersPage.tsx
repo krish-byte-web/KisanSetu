@@ -139,7 +139,7 @@ export function OrdersPage() {
                           </span>
                         )}
                         <StatusPill status={order.status} />
-                        <StatusPill status={order.payment_status} />
+                        <StatusPill status={order.payment_status === 'paid' && remaining === 0 ? 'full_paid' : (remaining > 0 && order.amount_paid > 0 ? 'partial' : order.payment_status)} />
                       </div>
                       <h2 className="font-extrabold text-base text-[#17201A] mt-1 break-words">{order.snapshot_title}</h2>
                       <div className="text-xs text-stone-600 mt-0.5">
@@ -159,13 +159,13 @@ export function OrdersPage() {
                     </div>
                   </div>
                   <div className="text-left sm:text-right text-xs shrink-0">
-                    <div className="text-stone-500">{remaining === 0 ? statusLabel(lang, 'paid') : 'Paid'}</div>
+                    <div className="text-stone-500">{remaining === 0 ? statusLabel(lang, 'full_paid') : 'Paid'}</div>
                     <div className="text-lg font-extrabold text-[#14532D]">{formatINR(order.amount_paid)}</div>
                     {remaining > 0 ? (
                       <div className="text-[11px] font-semibold text-amber-700">Balance: {formatINR(remaining)}</div>
                     ) : (
                       <div className="text-[11px] font-bold text-emerald-700 inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> {statusLabel(lang, 'paid')}
+                        <CheckCircle2 className="w-3 h-3" /> {statusLabel(lang, 'full_paid')}
                       </div>
                     )}
                   </div>
