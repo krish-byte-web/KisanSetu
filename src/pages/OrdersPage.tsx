@@ -53,11 +53,17 @@ export function OrdersPage() {
     e.preventDefault();
     if (!payOrder) return;
     try {
-      await api(`/api/orders/${payOrder.id}/payments`, {
+      const res = await api<{ order: Order }>(`/api/orders/${payOrder.id}/payments`, {
         method: 'POST',
         body: JSON.stringify({ amount: Number(payAmount), payment_type: payType, method: 'upi_demo' }),
       });
-      notify('Payment recorded as Processing — requires server-side/admin verification.', 'info');
+      const left = Math.max(0, Number(res.order.total_amount) - Number(res.order.amount_paid));
+      notify(
+        left === 0
+          ? `Payment complete! ${res.order.order_code} is now Full Paid.`
+          : `Recorded ${formatINR(Number(payAmount))}. Remaining balance: ${formatINR(left)}.`,
+        'success'
+      );
       setPayOrder(null);
       load();
     } catch (err: any) { notify(err.message, 'error'); }
@@ -152,10 +158,16 @@ export function OrdersPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="text-left sm:text-right text-xs">
-                    <div className="text-stone-500">Verified Paid</div>
+                  <div className="text-left sm:text-right text-xs shrink-0">
+                    <div className="text-stone-500">{remaining === 0 ? statusLabel(lang, 'paid') : 'Paid'}</div>
                     <div className="text-lg font-extrabold text-[#14532D]">{formatINR(order.amount_paid)}</div>
-                    {remaining > 0 && <div className="text-[11px] font-semibold text-amber-700">Balance: {formatINR(remaining)}</div>}
+                    {remaining > 0 ? (
+                      <div className="text-[11px] font-semibold text-amber-700">Balance: {formatINR(remaining)}</div>
+                    ) : (
+                      <div className="text-[11px] font-bold text-emerald-700 inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3" /> {statusLabel(lang, 'paid')}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -270,26 +282,41 @@ export function OrdersPage() {
       )}
 
       {/* Demo Payment Modal */}
-      {payOrder && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <form onSubmit={handlePay} className="animate-modal-in bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
-            <h3 className="font-extrabold text-base">Record Payment ({payOrder.order_code})</h3>
-            <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-              Demo safeguard: Payments enter <strong>Processing</strong> state and are never marked Paid until server/admin verification. No real money is charged.
-            </p>
-            <select value={payType} onChange={(e) => setPayType(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
-              <option value="advance">Advance Payment</option>
-              <option value="remaining">Remaining Balance</option>
-              <option value="full">Full Payment</option>
-            </select>
-            <input required type="number" min="1" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} placeholder="Amount ₹" className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm" />
-            <div className="flex gap-2 justify-end">
-              <button type="button" onClick={() => setPayOrder(null)} className="px-4 py-2 rounded-xl bg-stone-100 text-xs font-bold cursor-pointer">Cancel</button>
-              <button className="px-4 py-2 rounded-xl bg-[#14532D] text-white text-xs font-bold cursor-pointer">Submit Record</button>
-            </div>
-          </form>
-        </div>
-      )}
+      {payOrder && (() => {
+        const modalRemaining = Math.max(0, Number(payOrder.total_amount) - Number(payOrder.amount_paid));
+        return (
+          <div
+            className="fixed inset-0 z-[60] bg-black/55 flex items-center justify-center p-4"
+            onClick={(e) => { if (e.target === e.currentTarget) setPayOrder(null); }}
+          >
+            <form onSubmit={handlePay} className="animate-modal-in bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
+              <h3 className="font-extrabold text-base">Record Demo Payment ({payOrder.order_code})</h3>
+              <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#FAF9F5] border border-stone-200 p-2.5 text-center text-[11px]">
+                <div><div className="text-stone-500">Total</div><div className="font-bold text-stone-900">{formatINR(payOrder.total_amount)}</div></div>
+                <div><div className="text-stone-500">Paid</div><div className="font-bold text-emerald-800">{formatINR(payOrder.amount_paid)}</div></div>
+                <div><div className="text-stone-500">Balance</div><div className="font-extrabold text-amber-800">{formatINR(modalRemaining)}</div></div>
+              </div>
+              <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                Demo mode: Each payment immediately reduces the order balance until marked <strong>Full Paid</strong>. No real money is charged.
+              </p>
+              <select value={payType} onChange={(e) => {
+                const next = e.target.value;
+                setPayType(next);
+                if (next === 'full' || next === 'remaining') setPayAmount(String(modalRemaining));
+              }} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
+                <option value="advance">Advance Payment</option>
+                <option value="remaining">Remaining Balance</option>
+                <option value="full">Full Payment</option>
+              </select>
+              <input required type="number" min="1" max={modalRemaining} value={payAmount} onChange={(e) => setPayAmount(e.target.value)} placeholder={`Amount ₹ (max ${modalRemaining})`} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm" />
+              <div className="flex gap-2 justify-end">
+                <button type="button" onClick={() => setPayOrder(null)} className="px-4 py-2 rounded-xl bg-stone-100 text-xs font-bold cursor-pointer">Cancel</button>
+                <button className="px-4 py-2 rounded-xl bg-[#14532D] text-white text-xs font-bold cursor-pointer">Submit Payment</button>
+              </div>
+            </form>
+          </div>
+        );
+      })()}
 
       {/* Verified Bidirectional Review Modal */}
       {reviewOrder && (

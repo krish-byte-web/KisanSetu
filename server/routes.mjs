@@ -1746,29 +1746,51 @@ export async function handleApi(req, res, url) {
         return sendJson(res, 403, { error: 'Only buyer or admin can record payment.' });
       }
       const b = await readBody(req);
-      const amount = Number(b.amount || 0);
-      if (amount <= 0) return sendJson(res, 400, { error: 'Payment amount must be greater than zero.' });
-      const paymentType = ['advance', 'remaining', 'full', 'refund'].includes(b.payment_type) ? b.payment_type : 'advance';
+      const amount = Math.round(Number(b.amount || 0));
+      if (!Number.isFinite(amount) || amount <= 0) return sendJson(res, 400, { error: 'Payment amount must be greater than zero.' });
+      const method = String(b.method || 'upi_demo');
+      const isDemoMode = method === 'upi_demo';
       const txnRef = `TXN-DEMO-${crypto.randomInt(100000, 999999)}`;
 
-      // Safeguard: NEVER trust client screenshot/claim blindly as 'paid' — server sets 'processing' until verified!
+      // Keep verified_by_server=0 for non-admin simulated demo entries (honest audit trail).
+      // For simulated Demo Payments, immediately reflect deduction in order balance up to Full Paid.
       const isServerVerified = user.role === 'admin' ? 1 : 0;
-      const payStatus = isServerVerified ? 'paid' : 'processing';
+      const payStatus = (isServerVerified || isDemoMode) ? 'paid' : 'processing';
 
+      let nextPayStatus = order.payment_status;
       withTransaction(() => {
+        const currentPaid = db.prepare(`SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE order_id = ? AND status = 'paid'`).get(orderId).s;
+        const remaining = Math.max(0, Number(order.total_amount) - currentPaid);
+        if (remaining <= 0) {
+          throw Object.assign(new Error('This order is already Full Paid.'), { status: 400 });
+        }
+        if (amount > remaining) {
+          throw Object.assign(new Error(`Amount exceeds remaining balance (₹${remaining.toLocaleString('en-IN')}).`), { status: 400 });
+        }
+        const rawType = ['advance', 'remaining', 'full', 'refund'].includes(b.payment_type) ? b.payment_type : 'advance';
+        const paymentType = amount >= remaining ? (currentPaid === 0 ? 'full' : 'remaining') : rawType;
+
         db.prepare(`
           INSERT INTO payments (order_id, payer_id, payment_type, amount, method, transaction_ref, status, verified_by_server, note)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
           orderId, user.id, paymentType, amount,
-          String(b.method || 'upi_demo'), txnRef, payStatus, isServerVerified,
-          String(b.note || 'Demo record — awaiting server-side verification (no real money charged).')
+          method, txnRef, payStatus, isServerVerified,
+          String(b.note || 'Demo payment recorded — simulated balance update (no real money charged).')
         );
-        const totalVerified = db.prepare(`SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE order_id = ? AND status = 'paid'`).get(orderId).s;
-        const nextPayStatus = totalVerified >= order.total_amount ? 'paid' : (totalVerified > 0 ? 'partial' : 'processing');
-        db.prepare(`UPDATE orders SET amount_paid = ?, payment_status = ?, updated_at = datetime('now') WHERE id = ?`).run(totalVerified, nextPayStatus, orderId);
-        createNotification(order.farmer_id, 'payment', `Payment recorded (${order.order_code})`, `₹${amount.toLocaleString('en-IN')} (${paymentType}) marked ${payStatus}.`, '/orders');
+        const totalPaid = db.prepare(`SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE order_id = ? AND status = 'paid'`).get(orderId).s;
+        nextPayStatus = totalPaid >= order.total_amount ? 'paid' : (totalPaid > 0 ? 'partial' : 'processing');
+        db.prepare(`UPDATE orders SET amount_paid = ?, payment_status = ?, updated_at = datetime('now') WHERE id = ?`).run(totalPaid, nextPayStatus, orderId);
+        const balLeft = Math.max(0, Number(order.total_amount) - totalPaid);
+        createNotification(
+          order.farmer_id,
+          'payment',
+          `Demo payment received (${order.order_code})`,
+          `₹${amount.toLocaleString('en-IN')} (${paymentType}). ${balLeft === 0 ? 'Full Paid!' : `Remaining: ₹${balLeft.toLocaleString('en-IN')}`}`,
+          '/orders'
+        );
       });
+      emitToUsers([order.farmer_id, order.buyer_id], 'order_update', { order_id: orderId, payment_status: nextPayStatus });
       const updated = db.prepare(`SELECT * FROM orders WHERE id = ?`).get(orderId);
       return sendJson(res, 201, { ok: true, order: enrichOrder(updated, user) });
     }

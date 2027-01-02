@@ -196,7 +196,7 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     draft: 'Draft',
     sold: 'Sold',
     archived: 'Archived',
-    paid: 'Paid',
+    paid: 'Full Paid',
     partial: 'Partial',
     processing: 'Processing',
     pending: 'Pending',
