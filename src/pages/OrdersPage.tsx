@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, CreditCard, Lock, Phone, Star, Truck } from 'lucide-react';
+import { AlertTriangle, Calendar, CheckCircle2, CreditCard, Lock, Phone, Star, Truck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
-import { formatINR, statusLabel } from '../i18n';
+import { formatINR, formatOrderDateTime, statusLabel } from '../i18n';
 import type { Order } from '../types';
 import { StatusPill } from '../components/Badges';
 
@@ -139,11 +139,15 @@ export function OrdersPage() {
                       <div className="text-xs text-stone-600 mt-0.5">
                         {order.accepted_quantity ?? order.quantity} {order.snapshot_unit} × {formatINR(order.snapshot_price_per_unit)} = <strong className="text-[#14532D]">{formatINR(order.total_amount)}</strong>
                       </div>
-                      <div className="flex items-center flex-wrap gap-2 text-[11px] text-stone-500 mt-1">
+                      <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-stone-500 mt-1">
                         <span>{isSeller ? 'Buyer' : 'Farmer'}: <strong className="text-stone-800">{(otherParty as any)?.business_name || otherParty?.full_name}</strong></span>
                         <span className="inline-flex items-center gap-1">
                           {otherParty?.mobile_masked?.includes('*') ? <Lock className="w-3 h-3" /> : <Phone className="w-3 h-3 text-emerald-700" />}
                           {otherParty?.mobile_masked}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-medium text-stone-600">
+                          <Calendar className="w-3 h-3 text-emerald-700" />
+                          {t('orderedOnLbl')}: <strong className="text-stone-800">{formatOrderDateTime(order.created_at)}</strong>
                         </span>
                       </div>
                     </div>
@@ -168,6 +172,9 @@ export function OrdersPage() {
                     <span>Paid by: <strong className="capitalize">{order.delivery.who_pays}</strong></span>
                     <span>Pickup: {order.delivery.pickup_location}</span>
                     {order.delivery.delivery_location && <span>Drop: {order.delivery.delivery_location}</span>}
+                    {order.delivery.estimated_date && (
+                      <span>{t('expectedDateLbl')}: <strong>{formatOrderDateTime(order.delivery.estimated_date, false)}</strong></span>
+                    )}
                   </div>
                 )}
 

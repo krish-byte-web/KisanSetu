@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../lib/api';
-import { formatINR, formatRelativeDate, localizePlace, localizeProductTitle, localizeText, localizeUnit, statusLabel } from '../i18n';
+import { formatINR, formatOrderDateTime, formatRelativeDate, localizePlace, localizeProductTitle, localizeText, localizeUnit, statusLabel } from '../i18n';
 import { compressImageFile } from '../lib/image';
 import type { MarketPrice, Order, Product, Requirement } from '../types';
 import { ProductCard } from '../components/ProductCard';
@@ -520,7 +520,7 @@ export function DashboardPage() {
                 <Link key={o.id} to="/orders" className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-[#FAF9F5] border border-stone-200 hover:border-emerald-300 transition min-w-0 overflow-hidden">
                   <div className="min-w-0 flex-1">
                     <div className="font-bold text-sm truncate">{localizeText(lang, o.snapshot_title)}</div>
-                    <div className="text-[11px] text-stone-500 truncate">{o.order_code} · {o.quantity} {localizeUnit(lang, o.snapshot_unit)} · {formatINR(o.total_amount)}</div>
+                    <div className="text-[11px] text-stone-500 truncate">{o.order_code} · {o.quantity} {localizeUnit(lang, o.snapshot_unit)} · {formatINR(o.total_amount)} · {formatOrderDateTime(o.created_at, false)}</div>
                   </div>
                   <div className="shrink-0">
                     <StatusPill status={o.status} />
@@ -955,7 +955,7 @@ export function DashboardPage() {
               <Link key={o.id} to="/orders" className="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-[#FAF9F5] border border-stone-200 hover:border-emerald-300 min-w-0 overflow-hidden">
                 <div className="min-w-0 flex-1">
                   <div className="font-bold text-sm truncate">{o.snapshot_title}</div>
-                  <div className="text-[11px] text-stone-500 truncate">{o.order_code} · {o.quantity} {o.snapshot_unit} · {formatINR(o.total_amount)}</div>
+                  <div className="text-[11px] text-stone-500 truncate">{o.order_code} · {o.quantity} {o.snapshot_unit} · {formatINR(o.total_amount)} · {formatOrderDateTime(o.created_at, false)}</div>
                 </div>
                 <div className="shrink-0">
                   <StatusPill status={o.status} />

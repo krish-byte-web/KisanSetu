@@ -386,6 +386,8 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     ratingGood: 'Good',
     ratingVeryGood: 'Very Good',
     ratingExcellent: 'Excellent',
+    orderedOnLbl: 'Ordered',
+    expectedDateLbl: 'Expected',
   },
   hi: {
     brand: 'किसानसेतु',
@@ -772,6 +774,8 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     ratingGood: 'अच्छा',
     ratingVeryGood: 'बहुत अच्छा',
     ratingExcellent: 'शानदार',
+    orderedOnLbl: 'ऑर्डर दिनांक',
+    expectedDateLbl: 'अपेक्षित तिथि',
   },
   mr: {
     brand: 'किसानसेतू',
@@ -1158,6 +1162,8 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     ratingGood: 'चांगले',
     ratingVeryGood: 'खूप चांगले',
     ratingExcellent: 'उत्कृष्ट',
+    orderedOnLbl: 'ऑर्डर तारीख',
+    expectedDateLbl: 'अपेक्षित तारीख',
   },
 };
 
@@ -1375,7 +1381,10 @@ export function formatINR(amount: number): string {
 }
 
 export function formatRelativeDate(iso: string): string {
-  const date = new Date(iso);
+  const normalized = iso && !iso.includes('T') && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(iso)
+    ? `${iso.replace(' ', 'T')}Z`
+    : iso;
+  const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return iso;
   const diffMs = Date.now() - date.getTime();
   const mins = Math.floor(diffMs / 60000);
@@ -1385,5 +1394,21 @@ export function formatRelativeDate(iso: string): string {
   if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
   if (days < 7) return `${days}d ago`;
-  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+}
+
+export function formatOrderDateTime(iso: string | undefined | null, withTime = true): string {
+  if (!iso) return '';
+  const normalized = !iso.includes('T') && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(iso)
+    ? `${iso.replace(' ', 'T')}Z`
+    : iso;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    ...(withTime ? { hour: 'numeric', minute: '2-digit', hour12: true } : {}),
+    timeZone: 'Asia/Kolkata',
+  });
 }
