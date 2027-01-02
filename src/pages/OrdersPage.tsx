@@ -116,25 +116,31 @@ export function OrdersPage() {
       ) : (
         <div className="space-y-4">
           {orders.map((order) => {
-            const otherParty = user.id === order.farmer_id ? order.buyer : order.farmer;
+            const isSeller = user.id === order.farmer_id;
+            const otherParty = isSeller ? order.buyer : order.farmer;
             const remaining = Math.max(0, Number(order.total_amount) - Number(order.amount_paid));
             return (
-              <article key={order.id} className="card-surface p-4 sm:p-5 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="flex gap-3.5">
+              <article key={order.id} className="card-surface p-4 sm:p-5 space-y-4 overflow-hidden min-w-0">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 min-w-0">
+                  <div className="flex gap-3.5 min-w-0">
                     <img src={order.snapshot_image} alt={order.snapshot_title} className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover shrink-0 border border-stone-200" />
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-mono text-xs font-bold text-stone-500">{order.order_code}</span>
+                        {user.role === 'farmer' && (
+                          <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${isSeller ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-sky-50 text-sky-800 border-sky-200'}`}>
+                            {isSeller ? t('sellingTag') : t('buyingTag')}
+                          </span>
+                        )}
                         <StatusPill status={order.status} />
                         <StatusPill status={order.payment_status} />
                       </div>
-                      <h2 className="font-extrabold text-base text-[#17201A] mt-1">{order.snapshot_title}</h2>
+                      <h2 className="font-extrabold text-base text-[#17201A] mt-1 break-words">{order.snapshot_title}</h2>
                       <div className="text-xs text-stone-600 mt-0.5">
                         {order.accepted_quantity ?? order.quantity} {order.snapshot_unit} × {formatINR(order.snapshot_price_per_unit)} = <strong className="text-[#14532D]">{formatINR(order.total_amount)}</strong>
                       </div>
                       <div className="flex items-center flex-wrap gap-2 text-[11px] text-stone-500 mt-1">
-                        <span>{user.id === order.farmer_id ? 'Buyer' : 'Farmer'}: <strong className="text-stone-800">{(otherParty as any)?.business_name || otherParty?.full_name}</strong></span>
+                        <span>{isSeller ? 'Buyer' : 'Farmer'}: <strong className="text-stone-800">{(otherParty as any)?.business_name || otherParty?.full_name}</strong></span>
                         <span className="inline-flex items-center gap-1">
                           {otherParty?.mobile_masked?.includes('*') ? <Lock className="w-3 h-3" /> : <Phone className="w-3 h-3 text-emerald-700" />}
                           {otherParty?.mobile_masked}
@@ -207,7 +213,7 @@ export function OrdersPage() {
                     </button>
                   ))}
 
-                  {user.role === 'buyer' && remaining > 0 && !['cancelled', 'rejected'].includes(order.status) && (
+                  {user.id === order.buyer_id && remaining > 0 && !['cancelled', 'rejected'].includes(order.status) && (
                     <button
                       type="button"
                       onClick={() => {
@@ -221,21 +227,35 @@ export function OrdersPage() {
                     </button>
                   )}
 
-                  {order.can_review && (
+                  {order.reviews.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {order.reviews.map((rv) => (
+                        <span key={rv.id} className="text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold inline-flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                          <span>{rv.reviewer_name}:</span>
+                          <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
+                          <span>{rv.rating}/5</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {order.can_review && (
+                  <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold flex items-center gap-1.5">
+                      <Star className="w-4 h-4 fill-amber-400 text-amber-500 shrink-0" />
+                      {t('ratePromptBanner')}
+                    </span>
                     <button
                       type="button"
                       onClick={() => { setReviewOrder(order); setRating(5); }}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs font-bold cursor-pointer inline-flex items-center gap-1"
+                      className="px-3 py-1 rounded-lg bg-[#14532D] text-white text-[11px] font-bold cursor-pointer"
                     >
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" /> Write Verified Review
+                      {isSeller ? t('rateBuyerBtn') : t('rateFarmerBtn')}
                     </button>
-                  )}
-                  {order.reviews.length > 0 && (
-                    <span className="text-[11px] text-emerald-800 font-semibold inline-flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> {order.reviews.length} review(s) submitted
-                    </span>
-                  )}
-                </div>
+                  </div>
+                )}
               </article>
             );
           })}
@@ -268,14 +288,21 @@ export function OrdersPage() {
       {reviewOrder && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <form onSubmit={handleReview} className="animate-modal-in bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
-            <h3 className="font-extrabold text-base">Review {reviewOrder.order_code}</h3>
+            <h3 className="font-extrabold text-base">
+              {user.id === reviewOrder.farmer_id ? t('rateBuyerBtn') : t('rateFarmerBtn')} · {reviewOrder.order_code}
+            </h3>
             <p className="text-xs text-stone-500">Only completed orders can be reviewed (bidirectional farmer ↔ buyer trust).</p>
-            <div className="flex gap-1.5">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" onClick={() => setRating(n)} className="p-1 cursor-pointer">
-                  <Star className={`w-7 h-7 ${n <= rating ? 'fill-amber-400 text-amber-500' : 'text-stone-300'}`} />
-                </button>
-              ))}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} star`} className="p-1 cursor-pointer active:scale-90 transition">
+                    <Star className={`w-8 h-8 ${n <= rating ? 'fill-amber-400 text-amber-500' : 'text-stone-300'}`} />
+                  </button>
+                ))}
+              </div>
+              <span className="text-xs font-extrabold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+                {rating}/5 · {[t('ratingPoor'), t('ratingFair'), t('ratingGood'), t('ratingVeryGood'), t('ratingExcellent')][rating - 1]}
+              </span>
             </div>
             <textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Share honest feedback on quality, weight accuracy & communication..." className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm" />
             <div className="flex gap-2 justify-end">

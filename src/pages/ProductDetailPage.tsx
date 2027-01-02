@@ -315,22 +315,33 @@ export function ProductDetailPage() {
             </div>
 
             <div className="space-y-2.5">
-              {user?.role !== 'farmer' && product.status === 'active' && (
-                <button
-                  type="button"
-                  onClick={() => (user ? setOrderOpen(true) : navigate('/auth'))}
-                  className="w-full py-3 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+              {user?.id === product.farmer_id ? (
+                <Link
+                  to="/dashboard"
+                  className="w-full py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-bold flex items-center justify-center gap-2 transition"
                 >
-                  <Package className="w-4 h-4" /> Request Order / Reserve Stock
-                </button>
+                  This is your listing — Manage in Dashboard
+                </Link>
+              ) : (
+                <>
+                  {product.status === 'active' && (
+                    <button
+                      type="button"
+                      onClick={() => (user ? setOrderOpen(true) : navigate('/auth'))}
+                      className="w-full py-3 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+                    >
+                      <Package className="w-4 h-4" /> Request Order / Reserve Stock
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={startChat}
+                    className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0A2E19] text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer"
+                  >
+                    <MessageCircle className="w-4 h-4" /> Chat & Negotiate Price
+                  </button>
+                </>
               )}
-              <button
-                type="button"
-                onClick={startChat}
-                className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0A2E19] text-sm font-extrabold flex items-center justify-center gap-2 transition cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4" /> Chat & Negotiate Price
-              </button>
             </div>
 
             <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-xs text-emerald-950 flex gap-2">
@@ -353,6 +364,9 @@ export function ProductDetailPage() {
                 <div className="text-right">
                   <div className="inline-flex items-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-2 py-1 text-xs font-bold text-amber-800">
                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" /> {Number(farmer.rating_avg || 0).toFixed(1)}
+                    {Number(farmer.rating_count || 0) > 0 && (
+                      <span className="text-[10px] font-medium text-amber-700">({farmer.rating_count})</span>
+                    )}
                   </div>
                   <div className="text-[10px] text-stone-500 mt-1">{farmer.completed_orders} completed</div>
                 </div>

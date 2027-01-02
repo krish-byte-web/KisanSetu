@@ -37,7 +37,7 @@ const TOP_LEVEL_TABS = new Set([
 
 function BrandMark() {
   return (
-    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#166534] to-[#0F3D21] flex items-center justify-center shadow-sm shrink-0">
+    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#166534] to-[#0F3D21] border border-emerald-300/40 flex items-center justify-center shadow-sm shrink-0">
       <svg viewBox="0 0 36 36" className="w-5 h-5 animate-leaf-sway" aria-hidden="true">
         <path d="M18 29V11" stroke="#FAF9F5" strokeWidth="2.6" strokeLinecap="round" />
         <path d="M18 22c-6 0-10-4-10-10 6 0 10 4 10 10Z" fill="#86EFAC" />

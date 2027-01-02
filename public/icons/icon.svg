@@ -8,12 +8,18 @@
       <stop offset="0%" stop-color="#FDE047"/>
       <stop offset="100%" stop-color="#D97706"/>
     </linearGradient>
+    <clipPath id="circleClip">
+      <circle cx="256" cy="256" r="244"/>
+    </clipPath>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M96 368c54-46 112-66 160-66s106 20 160 66v48H96z" fill="#22C55E" fill-opacity="0.22"/>
-  <path d="M112 384c52-34 102-50 144-50s92 16 144 50" fill="none" stroke="#86EFAC" stroke-width="14" stroke-linecap="round" stroke-opacity="0.6"/>
-  <path d="M256 322V148" stroke="#FAF9F5" stroke-width="20" stroke-linecap="round"/>
-  <path d="M256 264c-64 0-108-42-108-106 64 0 108 42 108 106Z" fill="#86EFAC"/>
-  <path d="M256 218c66 0 112-44 112-110-66 0-112 44-112 110Z" fill="url(#leaf)"/>
-  <circle cx="256" cy="116" r="18" fill="#FEF08A"/>
+  <g clip-path="url(#circleClip)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <path d="M56 376c64-52 132-74 200-74s136 22 200 74v144H56z" fill="#22C55E" fill-opacity="0.24"/>
+    <path d="M84 394c58-38 116-56 172-56s114 18 172 56" fill="none" stroke="#86EFAC" stroke-width="14" stroke-linecap="round" stroke-opacity="0.6"/>
+    <path d="M256 330V152" stroke="#FAF9F5" stroke-width="20" stroke-linecap="round"/>
+    <path d="M256 268c-64 0-108-42-108-106 64 0 108 42 108 106Z" fill="#86EFAC"/>
+    <path d="M256 222c66 0 112-44 112-110-66 0-112 44-112 110Z" fill="url(#leaf)"/>
+    <circle cx="256" cy="120" r="18" fill="#FEF08A"/>
+  </g>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="#86EFAC" stroke-opacity="0.35" stroke-width="8"/>
 </svg>

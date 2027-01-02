@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kisansetu-v3-network-first';
+const CACHE_NAME = 'kisansetu-v4-circle-icon';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());

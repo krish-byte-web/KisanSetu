@@ -619,9 +619,9 @@ export async function handleApi(req, res, url) {
           archived: listings.filter((l) => l.status === 'archived').length,
           views: listings.reduce((acc, l) => acc + Number(l.views_count || 0), 0),
           enquiries: db.prepare(`SELECT COUNT(*) AS c FROM enquiries WHERE farmer_id = ?`).get(user.id).c,
-          open_orders: db.prepare(`SELECT COUNT(*) AS c FROM orders WHERE farmer_id = ? AND status IN ('pending_confirmation','accepted','partially_accepted','in_progress','ready_for_pickup','dispatched')`).get(user.id).c,
+          open_orders: db.prepare(`SELECT COUNT(*) AS c FROM orders WHERE (farmer_id = ? OR buyer_id = ?) AND status IN ('pending_confirmation','accepted','partially_accepted','in_progress','ready_for_pickup','dispatched')`).get(user.id, user.id).c,
         };
-        const recentOrders = db.prepare(`SELECT * FROM orders WHERE farmer_id = ? ORDER BY id DESC LIMIT 5`).all(user.id).map((o) => enrichOrder(o, user));
+        const recentOrders = db.prepare(`SELECT * FROM orders WHERE (farmer_id = ? OR buyer_id = ?) ORDER BY id DESC LIMIT 5`).all(user.id, user.id).map((o) => enrichOrder(o, user));
         const marketSnapshot = db.prepare(`SELECT * FROM market_prices ORDER BY (CASE WHEN district = ? THEN 0 ELSE 1 END), id LIMIT 4`).all(user.district || '');
         const openRfqs = db.prepare(`
           SELECT br.*, c.name_en AS category_name, u.full_name AS buyer_name, u.buyer_type,
@@ -1371,7 +1371,7 @@ export async function handleApi(req, res, url) {
         product = db.prepare(`SELECT * FROM products WHERE id = ?`).get(productId);
         if (!product) return sendJson(res, 404, { error: 'Listing not found.' });
         farmerId = product.farmer_id;
-        buyerId = user.role === 'buyer' ? user.id : buyerId;
+        buyerId = user.id !== product.farmer_id ? user.id : buyerId;
       } else if (user.role === 'farmer') {
         farmerId = user.id;
       } else {
@@ -1542,8 +1542,7 @@ export async function handleApi(req, res, url) {
       const statusFilter = String(url.searchParams.get('status') || '').trim();
       const where = [];
       const params = [];
-      if (user.role === 'farmer') { where.push('farmer_id = ?'); params.push(user.id); }
-      else if (user.role === 'buyer') { where.push('buyer_id = ?'); params.push(user.id); }
+      if (user.role === 'farmer' || user.role === 'buyer') { where.push('(farmer_id = ? OR buyer_id = ?)'); params.push(user.id, user.id); }
       if (statusFilter && statusFilter !== 'all') {
         if (statusFilter === 'active') {
           where.push("status IN ('pending_confirmation','accepted','partially_accepted','in_progress','ready_for_pickup','dispatched')");
@@ -1558,7 +1557,7 @@ export async function handleApi(req, res, url) {
 
     if (pathname === '/api/orders' && method === 'POST') {
       const user = getRequestUser(req);
-      if (!user || user.role !== 'buyer') return sendJson(res, 403, { error: 'Buyer account required to place orders.' });
+      if (!user || !['buyer', 'farmer'].includes(user.role)) return sendJson(res, 403, { error: 'Sign in as a buyer or farmer to place orders.' });
       const b = await readBody(req);
       const productId = Number(b.product_id);
       const requestedQty = Number(b.quantity);
@@ -1572,6 +1571,9 @@ export async function handleApi(req, res, url) {
       withTransaction(() => {
         const product = db.prepare(`SELECT * FROM products WHERE id = ? AND status = 'active'`).get(productId);
         if (!product) throw Object.assign(new Error('Product is not currently available.'), { status: 404 });
+        if (product.farmer_id === user.id) {
+          throw Object.assign(new Error('You cannot place an order on your own listing.'), { status: 400 });
+        }
         const img = db.prepare(`SELECT url FROM product_images WHERE product_id = ? ORDER BY sort_order LIMIT 1`).get(product.id)?.url || '/images/onion-red.jpg';
 
         const unit = requestedUnit || product.unit;
