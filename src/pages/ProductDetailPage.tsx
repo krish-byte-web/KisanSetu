@@ -403,77 +403,98 @@ export function ProductDetailPage() {
 
       {/* Order Modal */}
       {orderOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <form onSubmit={submitOrder} className="animate-modal-in bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92dvh] overflow-y-auto">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-extrabold text-[#17201A]">Submit Order Request</h3>
-              <button type="button" onClick={() => setOrderOpen(false)} className="text-sm font-bold text-stone-500 cursor-pointer">Close</button>
-            </div>
-            <div className="text-xs text-stone-600 rounded-xl bg-stone-50 border border-stone-200 p-3">
-              <strong>{product.title}</strong> · Price snapshot: {formatINR(product.expected_price)} / {product.unit} (unit conversion automatic).
+        <div
+          className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={(e) => { if (e.target === e.currentTarget && !submitting) setOrderOpen(false); }}
+          role="dialog"
+          aria-modal="true"
+        >
+          <form
+            onSubmit={submitOrder}
+            className="animate-modal-in bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200 bg-[#FAF9F5] shrink-0">
+              <h3 className="text-base sm:text-lg font-extrabold text-[#17201A]">Submit Order Request</h3>
+              <button type="button" onClick={() => setOrderOpen(false)} className="px-2.5 py-1 rounded-lg text-sm font-bold text-stone-500 hover:bg-stone-200/70 cursor-pointer">Close</button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">Quantity *</label>
-                <input required type="number" step="0.1" min="0.1" value={orderQty} onChange={(e) => setOrderQty(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm outline-none focus:border-[#14532D]" />
+            {/* Scrollable Body */}
+            <div className="p-5 overflow-y-auto space-y-4 flex-1">
+              <div className="text-xs text-stone-600 rounded-xl bg-stone-50 border border-stone-200 p-3">
+                <strong>{product.title}</strong> · Price snapshot: {formatINR(product.expected_price)} / {product.unit} (unit conversion automatic).
               </div>
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">Unit (Auto-convert)</label>
-                <select value={orderUnit} onChange={(e) => setOrderUnit(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white outline-none">
-                  {compatibleUnits.map(([key, u]) => (
-                    <option key={key} value={key}>{u.label}</option>
-                  ))}
-                </select>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1">Quantity *</label>
+                  <input required type="number" step="0.1" min="0.1" value={orderQty} onChange={(e) => setOrderQty(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm outline-none focus:border-[#14532D]" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1">Unit (Auto-convert)</label>
+                  <select value={orderUnit} onChange={(e) => setOrderUnit(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white outline-none">
+                    {compatibleUnits.map(([key, u]) => (
+                      <option key={key} value={key}>{u.label}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">Delivery / Pickup</label>
-                <select value={deliveryMode} onChange={(e) => setDeliveryMode(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white outline-none">
-                  <option value="pickup_by_buyer">Pickup by Buyer</option>
-                  <option value="farmer_delivery">Delivery by Farmer</option>
-                  <option value="transport_request">Transport Request</option>
-                </select>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1">Delivery / Pickup</label>
+                  <select value={deliveryMode} onChange={(e) => setDeliveryMode(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white outline-none">
+                    <option value="pickup_by_buyer">Pickup by Buyer</option>
+                    <option value="farmer_delivery">Delivery by Farmer</option>
+                    <option value="transport_request">Transport Request</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-stone-700 mb-1">Transport Paid By</label>
+                  <select value={whoPays} onChange={(e) => setWhoPays(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white outline-none">
+                    <option value="buyer">Buyer</option>
+                    <option value="farmer">Farmer</option>
+                    <option value="shared">Shared 50/50</option>
+                  </select>
+                </div>
               </div>
+
               <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">Transport Paid By</label>
-                <select value={whoPays} onChange={(e) => setWhoPays(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm bg-white outline-none">
-                  <option value="buyer">Buyer</option>
-                  <option value="farmer">Farmer</option>
-                  <option value="shared">Shared 50/50</option>
-                </select>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Delivery Location</label>
+                <input value={deliveryLocation} onChange={(e) => setDeliveryLocation(e.target.value)} placeholder="Your warehouse / shop / home" className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm outline-none focus:border-[#14532D]" />
               </div>
+
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Notes for Farmer</label>
+                <textarea rows={2} value={buyerNote} onChange={(e) => setBuyerNote(e.target.value)} placeholder="Preferred pickup date, grading notes..." className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm outline-none focus:border-[#14532D]" />
+              </div>
+
+              <p className="text-[11px] text-stone-500">
+                Cancellation rule: Free cancellation before dispatch. Stock is atomically reserved when submitted.
+              </p>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1">Delivery Location</label>
-              <input value={deliveryLocation} onChange={(e) => setDeliveryLocation(e.target.value)} placeholder="Your warehouse / shop / home" className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm outline-none focus:border-[#14532D]" />
+            {/* Always-Visible Sticky Footer (never hidden below keyboard / bottom bar) */}
+            <div className="px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-stone-200 bg-white shrink-0 space-y-2.5">
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between">
+                <span className="text-xs font-bold text-emerald-950">Estimated Subtotal</span>
+                <span className="text-lg font-extrabold text-[#14532D]">{formatINR(estimatedSubtotal)}</span>
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-3.5 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white text-sm font-extrabold cursor-pointer disabled:opacity-60 shadow-sm"
+              >
+                {submitting ? 'Reserving Stock...' : 'Confirm Order Request'}
+              </button>
             </div>
-
-            <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1">Notes for Farmer</label>
-              <textarea rows={2} value={buyerNote} onChange={(e) => setBuyerNote(e.target.value)} placeholder="Preferred pickup date, grading notes..." className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm outline-none focus:border-[#14532D]" />
-            </div>
-
-            <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-950">Estimated Subtotal</span>
-              <span className="text-lg font-extrabold text-[#14532D]">{formatINR(estimatedSubtotal)}</span>
-            </div>
-            <p className="text-[11px] text-stone-500">
-              Cancellation rule: Free cancellation before dispatch. Stock is atomically reserved when submitted.
-            </p>
-            <button disabled={submitting} className="w-full py-3 rounded-xl bg-[#14532D] hover:bg-[#166534] text-white text-sm font-bold cursor-pointer">
-              {submitting ? 'Reserving Stock...' : 'Confirm Order Request'}
-            </button>
           </form>
         </div>
       )}
 
       {/* Report Modal */}
       {reportOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[60] bg-black/55 flex items-center justify-center p-4">
           <form onSubmit={submitReport} className="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 shadow-2xl">
             <h3 className="font-extrabold text-base">Report Listing</h3>
             <select value={reportReason} onChange={(e) => setReportReason(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm">

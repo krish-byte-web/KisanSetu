@@ -326,7 +326,7 @@
 }
 
 .animate-page-enter {
-  animation: ksFadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ksFadeUp 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-leaf-sway {
